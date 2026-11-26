@@ -1,199 +1,132 @@
-[![CI](https://github.com/delphes/delphes/actions/workflows/ci.yml/badge.svg)](https://github.com/delphes/delphes/actions/workflows/ci.yml)
-[![DOI](https://zenodo.org/badge/21390046.svg)](https://zenodo.org/badge/latestdoi/21390046)
-[![Conda Version](https://img.shields.io/conda/vn/conda-forge/delphes.svg)](https://anaconda.org/conda-forge/delphes)
+# DelphesLLP
 
-# Delphes
+This is a modified version of [Delphes](https://github.com/delphes/delphes) for
+simulating long-lived particles (LLPs). This file describes only how it differs
+from the original Delphes code. For general documentation on installing and
+running Delphes, see the [Delphes website](https://delphes.github.io) and the
+`README` file.
 
-Delphes is a C++ framework, performing a fast multipurpose detector response simulation.
+## Summary of changes
 
-More details can be found on the Delphes website https://delphes.github.io
+| Type | File(s) | Description |
+| --- | --- | --- |
+| New module | `modules/BSMFilter.{h,cc}` | Selects BSM particles from the generator record and stores their mothers, direct daughters, final-state descendants and the remaining stable particles |
+| New module | `modules/SimpleCalorimeterTiming.{h,cc}` | `SimpleCalorimeter` with a readout time window and calorimeter geometry cuts |
+| New reader | `readers/DelphesPythia8Matched.cpp` | Runs Pythia8 with MLM jet matching on an LHE file and passes events straight to Delphes |
+| Modified | `classes/DelphesClasses.{h,cc}` | New `ChargedPTPV` field in `Candidate` and `Jet`, and isolation fields in `GenParticle` |
+| Modified | `modules/ModulesLinkDef.h` | Registers the two new modules in the ROOT dictionary |
+| Build | `doc/genMakefile.tcl`, `Makefile`, `readers/CMakeLists.txt` | Builds `DelphesPythia8Matched` when Pythia8 is available |
 
-# Quick start with Delphes
+## New modules
 
-Commands to get the code:
+### BSMFilter
 
-```
-wget http://cp3.irmp.ucl.ac.be/downloads/Delphes-3.5.1.tar.gz
+`BSMFilter` takes the generator particles (`Delphes/allParticles` by default)
+and selects the particles that pass:
 
-tar -zxf Delphes-3.5.1.tar.gz
-```
+- `PTMin`: minimum transverse momentum in GeV (default `0`);
+- `massMin`: minimum mass in GeV (default `20`);
+- `PdgCode`, `StatusCode`, `Charge`: optional lists of allowed values (empty
+  means any value);
+- `Invert`: inverts the PDG/status/charge selection (default `false`).
 
-Commands to compile the code:
+A selected particle is kept only if it is the last copy in the decay chain,
+meaning none of its descendants has the same PDG code.
 
-```
-cd Delphes-3.5.1
+For each selected particle, the module fills five output arrays. The mother and
+daughter indices of the stored candidates are rewritten so that they point into
+these arrays:
 
-make
-```
+| Parameter | Default name | Content |
+| --- | --- | --- |
+| `OutputArray` | `bsmParticles` | The selected BSM particles. `M1`–`M2` index `MothersArray` and `D1`–`D2` index `DirectDaughtersArray` |
+| `MothersArray` | `mothers` | Mothers of each BSM particle |
+| `DirectDaughtersArray` | `directDaughters` | Direct daughters of each BSM particle |
+| `FinalDaughtersArray` | `finalDaughters` | Stable (status 1) descendants of each BSM particle |
+| `StableOthersArray` | `stableOthers` | All other stable particles in the event |
 
-Finally, we can run Delphes:
+Example:
 
-```
-./DelphesHepMC3
-```
-
-Command line parameters:
-
-```
-./DelphesHepMC3 config_file output_file [input_file(s)]
-  config_file - configuration file in Tcl format
-  output_file - output file in ROOT format,
-  input_file(s) - input file(s) in HepMC format,
-  with no input_file, or when input_file is -, read standard input.
-```
-
-Let's simulate some Z->ee events:
-
-```
-wget http://cp3.irmp.ucl.ac.be/downloads/z_ee.hep.gz
-gunzip z_ee.hep.gz
-./DelphesSTDHEP cards/delphes_card_CMS.tcl delphes_output.root z_ee.hep
-```
-
-or
-
-```
-curl -s http://cp3.irmp.ucl.ac.be/downloads/z_ee.hep.gz | gunzip | ./DelphesSTDHEP cards/delphes_card_CMS.tcl delphes_output.root
-```
-
-For more detailed documentation, please visit https://delphes.github.io/workbook
-
-# Configure Delphes on lxplus.cern.ch
-
-```
-git clone https://github.com/delphes/delphes Delphes
-
-cd Delphes
-
-source /cvmfs/sft.cern.ch/lcg/views/LCG_105/x86_64-el9-gcc12-opt/setup.sh
-
-make
-```
-
-# Install Delphes from conda-forge
-
-Delphes is also available as a pre-built binary package from [conda-forge](https://anaconda.org/conda-forge/delphes).
-
-The scripts used to build this package are available at
-
-https://github.com/conda-forge/delphes-feedstock
-
-Command to install the package in a conda environment:
-
-```
-conda install --channel conda-forge delphes
-```
-
-Commands to run the Z->ee example from the 'Quick start' section above in a conda environment:
-
-```
-wget http://cp3.irmp.ucl.ac.be/downloads/z_ee.hep.gz
-gunzip z_ee.hep.gz
-DelphesSTDHEP $CONDA_PREFIX/cards/delphes_card_CMS.tcl delphes_output.root z_ee.hep
-```
-
-where the `CONDA_PREFIX` environment variable is automatically set when the conda environment is activated.
-
-The `cards` and `examples` directories from this repository are also installed under `$CONDA_PREFIX`.
-
-# Simple analysis using TTree::Draw
-
-Now we can start [ROOT](https://root.cern) and look at the data stored in the output ROOT file.
-
-Start ROOT and load Delphes shared library:
-
-```
-root -l
-gSystem->Load("libDelphes");
-```
-
-Open ROOT file and do some basic analysis using Draw or TBrowser:
-
-```
-TFile *f = TFile::Open("delphes_output.root");
-f->Get("Delphes")->Draw("Electron.PT");
-TBrowser browser;
-```
-
-Notes:
-
-- `Delphes` is the tree name. It can be learned e.g. from TBrowser.
-- `Electron` is the branch name.
-- `PT` is a variable (leaf) of this branch.
-
-Complete description of all branches can be found in [doc/RootTreeDescription.html](doc/RootTreeDescription.html).
-
-This information is also available at [this link](https://delphes.github.io/workbook/root-tree-description).
-
-# Macro-based analysis
-
-Analysis macro consists of histogram booking, event loop (histogram filling), histogram display.
-
-Start ROOT and load Delphes shared library:
-
-```
-root -l
-gSystem->Load("libDelphes");
-```
-
-Basic analysis macro:
-
-```
-{
-  // Create chain of root trees
-  TChain chain("Delphes");
-  chain.Add("delphes_output.root");
-
-  // Create object of class ExRootTreeReader
-  ExRootTreeReader *treeReader = new ExRootTreeReader(&chain);
-  Long64_t numberOfEntries = treeReader->GetEntries();
-
-  // Get pointers to branches used in this analysis
-  TClonesArray *branchElectron = treeReader->UseBranch("Electron");
-
-  // Book histograms
-  TH1 *histElectronPT = new TH1F("electron pt", "electron P_{T}", 50, 0.0, 100.0);
-
-  // Loop over all events
-  for(Int_t entry = 0; entry < numberOfEntries; ++entry)
-  {
-
-    // Load selected branches with data from specified event
-    treeReader->ReadEntry(entry);
-
-    // If event contains at least 1 electron
-    if(branchElectron->GetEntries() > 0)
-    {
-      // Take first electron
-      Electron *electron = (Electron*) branchElectron->At(0);
-
-      // Plot electron transverse momentum
-      histElectronPT->Fill(electron->PT);
-
-      // Print electron transverse momentum
-      cout << electron->PT << endl;
-    }
-
-  }
-
-  // Show resulting histograms
-  histElectronPT->Draw();
+```tcl
+module BSMFilter BSMFilter {
+  set InputArray Delphes/allParticles
+  set OutputArray bsmParticles
+  set PTMin 0.0
+  set massMin 20.0
+  add PdgCode 1000022 -1000022
 }
 ```
 
-# More advanced macro-based analysis
+### SimpleCalorimeterTiming
 
-The `examples` directory contains ROOT macros [Example1.C](examples/Example1.C), [Example2.C](examples/Example2.C) and [Example3.C](examples/Example3.C).
+`SimpleCalorimeterTiming` is a copy of `SimpleCalorimeter` with extra cuts for
+displaced and delayed particles. The cuts apply to both particles and tracks:
+any particle or track that fails them deposits no energy in the calorimeter.
 
-Here are the commands to run these ROOT macros:
+| Parameter | Units | Default | Meaning |
+| --- | --- | --- | --- |
+| `TReadoutMin`, `TReadoutMax` | s | `0`, `-1` | Readout time window. The time is the delay compared with a particle travelling at the speed of light from the origin. The upper cut is applied only if `TReadoutMax > TReadoutMin` |
+| `Radius`, `HalfLength` | m | `0`, `0` | Inner radius and half-length of the calorimeter. Particles inside this inner volume are rejected |
+| `RadiusMax`, `HalfLengthMax` | m | `-1`, `-1` | Outer radius and half-length. Particles outside them are rejected. Each cut is applied only if its value is larger than the inner one |
+
+The defaults accept everything, so the module then behaves like
+`SimpleCalorimeter`. It has two other differences:
+
+- When `Radius` and `HalfLength` are set, the tower position is placed on the
+  inner surface of the calorimeter (barrel or endcap, chosen from the tower
+  η). Otherwise the position is guessed from the particle positions, as in
+  `SimpleCalorimeter`.
+- The tower `NTimeHits` field is filled with the number of particles that
+  deposited non-negligible energy in the tower.
+
+Example (in addition to the usual `SimpleCalorimeter` parameters):
+
+```tcl
+module SimpleCalorimeterTiming ECal {
+  ...
+  set TReadoutMin 0.0
+  set TReadoutMax 25.0e-9
+  set Radius 1.29
+  set HalfLength 3.0
+  set RadiusMax 1.8
+  set HalfLengthMax 3.5
+}
+```
+
+## New reader: DelphesPythia8Matched
 
 ```
-root -l
-.X examples/Example1.C("delphes_output.root");
+DelphesPythia8Matched config_file pythia_card output_file [summary_file]
 ```
 
-or
+This reader runs Pythia8 with MadGraph MLM jet matching (`JetMatchingMadgraph`)
+on an LHE file and passes the events straight to Delphes, so no HepMC file is
+written to disk. It differs from `DelphesPythia8` as follows:
 
-```
-root -l examples/Example1.C'("delphes_output.root")'
-```
+- `Check:abortIfVeto` is always on, so each call to `Pythia::next()` reads
+  exactly one LHE event. This separates matching vetoes from real errors.
+- `Main:numberOfEvents` is the number of **LHE events to read** (`-1` reads to
+  the end of the file), not the number of accepted events. Together with
+  `Beams:nSkipLHEFatInit`, this selects a fixed range of the LHE file, so
+  several jobs can run in parallel on the same file.
+- If `summary_file` is given, the following values are written to it:
+  - event counts: skipped, read, accepted, vetoed and errors;
+  - `JetMatching:qCut`;
+  - the summed weights;
+  - the matched cross section with its error;
+  - the LHE and Pythia cross sections (all cross sections in pb).
+
+The reader is built only when Pythia8 is available: with `make`, run
+`HAS_PYTHIA8=true` or set `PYTHIA8`; with CMake, Pythia8 must be found.
+
+## Changes to output classes
+
+- `Candidate` and `Jet` have a new field, `ChargedPTPV`: the scalar sum of the
+  pT of charged constituents close to the primary vertex. It defaults to `0`.
+- `GenParticle` has new isolation fields, matching the ones in the
+  reconstructed object classes: `IsolationVar`, `IsolationVarRhoCorr`,
+  `SumPtCharged`, `SumPtNeutral`, `SumPtChargedPU` and `SumPt`.
+
+**Note:** none of the modules in this repository, including `TreeWriter`, sets
+these fields yet. They keep their default values in the output unless a module
+is added to fill them.
