@@ -202,6 +202,7 @@ int main(int argc, char *argv[])
     progressBar.Finish();
 
     modularDelphes->Finish();
+    reader->AddInfo(treeWriter);
     treeWriter->Write();
 
     cout << "** Exiting..." << endl;

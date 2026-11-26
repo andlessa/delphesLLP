@@ -114,6 +114,10 @@ void FastJetFinder::Init()
 
   fJetPTMin = GetDouble("JetPTMin", 10.0);
 
+  // maximum transverse distance (in mm) of the production vertex of a charged
+  // constituent from the beam axis for it to be counted in ChargedPTPV
+  fMaxPVDist = GetDouble("MaxPVDist", 4.0);
+
   //-- N(sub)jettiness parameters --
 
   fComputeNsubjettiness = GetBool("ComputeNsubjettiness", false);
@@ -186,6 +190,12 @@ void FastJetFinder::Init()
 
   // - voronoi based areas -
   fEffectiveRfact = GetDouble("EffectiveRfact", 1.0);
+
+  // -- displacement pruning --
+  // if RemoveDispTracks is true, charged inputs whose production vertex is more
+  // than MaxTrackRDV (in mm) away from the beam axis are not clustered
+  fRemoveDispTracks = GetBool("RemoveDispTracks", false);
+  fMaxTrackRDV = GetDouble("MaxTrackRDV", 2.0);
 
   switch(fAreaAlgorithm)
   {
@@ -306,7 +316,7 @@ void FastJetFinder::Process()
 
   Double_t deta, dphi, detaMax, dphiMax;
   Double_t time, timeWeight;
-  Double_t neutralEnergyFraction, chargedEnergyFraction;
+  Double_t neutralEnergyFraction, chargedEnergyFraction, chargedPTPV;
 
   Int_t number, ncharged, nneutrals;
   Int_t charge;
@@ -328,14 +338,21 @@ void FastJetFinder::Process()
 
   // loop over input objects
   fItInputArray->Reset();
-  number = 0;
+  number = -1;
   while((candidate = static_cast<Candidate *>(fItInputArray->Next())))
   {
+    ++number;
+    // skip displaced charged inputs (the user index must still match the
+    // position in fInputArray, so number is incremented before this check)
+    if(fRemoveDispTracks && candidate->Charge != 0)
+    {
+      const TLorentzVector &vertex = candidate->InitialPosition;
+      if(TMath::Hypot(vertex.X(), vertex.Y()) > fMaxTrackRDV) continue;
+    }
     momentum = candidate->Momentum;
     jet = PseudoJet(momentum.Px(), momentum.Py(), momentum.Pz(), momentum.E());
     jet.set_user_index(number);
     inputList.push_back(jet);
-    ++number;
   }
 
   // construct jets
@@ -423,6 +440,7 @@ void FastJetFinder::Process()
 
     neutralEnergyFraction = 0.;
     chargedEnergyFraction = 0.;
+    chargedPTPV = 0.;
 
     inputList.clear();
     inputList = sequence->constituents(*itOutputList);
@@ -446,6 +464,11 @@ void FastJetFinder::Process()
       {
         ncharged++;
         chargedEnergyFraction += constituent->Momentum.E();
+        const TLorentzVector &vertex = constituent->InitialPosition;
+        if(TMath::Hypot(vertex.X(), vertex.Y()) < fMaxPVDist)
+        {
+          chargedPTPV += constituent->Momentum.Pt();
+        }
       }
 
       time += TMath::Sqrt(constituent->Momentum.E()) * (constituent->Position.T());
@@ -469,6 +492,7 @@ void FastJetFinder::Process()
 
     candidate->NeutralEnergyFraction = (momentum.E() > 0) ? neutralEnergyFraction / momentum.E() : 0.0;
     candidate->ChargedEnergyFraction = (momentum.E() > 0) ? chargedEnergyFraction / momentum.E() : 0.0;
+    candidate->ChargedPTPV = chargedPTPV;
 
     //for exclusive clustering, access y_n,n+1 as exclusive_ymerge (fNJets);
     candidate->ExclYmerge12 = excl_ymerge12;

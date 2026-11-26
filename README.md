@@ -13,9 +13,13 @@ running Delphes, see the [Delphes website](https://delphes.github.io) and the
 | New module | `modules/BSMFilter.{h,cc}` | Selects BSM particles from the generator record and stores their mothers, direct daughters, final-state descendants and the remaining stable particles |
 | New module | `modules/SimpleCalorimeterTiming.{h,cc}` | `SimpleCalorimeter` with a readout time window and calorimeter geometry cuts |
 | New reader | `readers/DelphesPythia8Matched.cpp` | Runs Pythia8 with MLM jet matching on an LHE file and passes events straight to Delphes |
+| Modified | `modules/FastJetFinder.{h,cc}` | Computes `ChargedPTPV`; optional removal of displaced charged inputs before clustering |
+| Modified | `modules/TreeWriter.cc` | Writes `Jet.ChargedPTPV` and the `GenParticle` isolation fields to the output |
 | Modified | `classes/DelphesClasses.{h,cc}` | New `ChargedPTPV` field in `Candidate` and `Jet`, and isolation fields in `GenParticle` |
+| Modified | `classes/DelphesPythia8Reader.{h,cc}`, `readers/DelphesPythia8.cpp` | Stores event counts and the cross section in the output tree |
 | Modified | `modules/ModulesLinkDef.h` | Registers the two new modules in the ROOT dictionary |
 | Build | `doc/genMakefile.tcl`, `Makefile`, `readers/CMakeLists.txt` | Builds `DelphesPythia8Matched` when Pythia8 is available |
+| Tests | `tests/test_fast_jet_finder_llp.py` | Tests for the `FastJetFinder` additions |
 
 ## New modules
 
@@ -93,6 +97,56 @@ module SimpleCalorimeterTiming ECal {
 }
 ```
 
+## Changes to existing modules
+
+### FastJetFinder
+
+`FastJetFinder` has three new parameters:
+
+| Parameter | Units | Default | Meaning |
+| --- | --- | --- | --- |
+| `MaxPVDist` | mm | `4.0` | A charged constituent counts towards the jet's `ChargedPTPV` if its production vertex is closer than this to the beam axis |
+| `RemoveDispTracks` | | `false` | If true, charged inputs whose production vertex is farther than `MaxTrackRDV` from the beam axis are not clustered |
+| `MaxTrackRDV` | mm | `2.0` | Displacement cut used by `RemoveDispTracks` |
+
+Both use the transverse distance of the production vertex, `InitialPosition`,
+from the beam axis. For tracks, `ParticlePropagator` stores the vertex in
+`InitialPosition`; `Position` holds the calorimeter entry point.
+Generator particles that were not propagated have `InitialPosition` = (0,0,0),
+so in jets built from them every charged constituent counts as prompt.
+
+Example:
+
+```tcl
+module FastJetFinder FastJetFinder {
+  ...
+  set MaxPVDist 4.0
+  set RemoveDispTracks true
+  set MaxTrackRDV 2.0
+}
+```
+
+### TreeWriter
+
+`TreeWriter` writes `Jet.ChargedPTPV` and the new `GenParticle` isolation
+fields (see [Changes to output classes](#changes-to-output-classes)).
+
+### Cross-section information in the output
+
+`DelphesPythia8` and `DelphesPythia8Matched` store the following values as
+`TParameter<double>` objects in the user info of the `Delphes` tree:
+`nTried`, `nSelected`, `nAccepted` and `CrossSectionPB` (Pythia's generated
+cross section, in pb). `DelphesPythia8Matched` also stores `nLHE`, `nVetoed`,
+`CrossSectionMatchedPB` and `CrossSectionMatchedErrPB`. For MLM-matched
+samples, use `CrossSectionMatchedPB`.
+
+They can be read with, for example:
+
+```python
+tree = file.Get("Delphes")
+xsec = tree.GetUserInfo().FindObject("CrossSectionPB").GetVal()
+```
+
 ## New reader: DelphesPythia8Matched
 
 ```
@@ -127,6 +181,6 @@ The reader is built only when Pythia8 is available: with `make`, run
   reconstructed object classes: `IsolationVar`, `IsolationVarRhoCorr`,
   `SumPtCharged`, `SumPtNeutral`, `SumPtChargedPU` and `SumPt`.
 
-**Note:** none of the modules in this repository, including `TreeWriter`, sets
-these fields yet. They keep their default values in the output unless a module
-is added to fill them.
+`ChargedPTPV` is filled by `FastJetFinder` (see above).
+The `GenParticle` isolation fields are filled only if an `Isolation` module
+runs on the generator particles in your card; otherwise they stay at `-999`.

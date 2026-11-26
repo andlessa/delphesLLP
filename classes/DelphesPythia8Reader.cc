@@ -44,6 +44,7 @@
 #include "classes/DelphesStream.h"
 
 #include "ExRootAnalysis/ExRootTreeBranch.h"
+#include "ExRootAnalysis/ExRootTreeWriter.h"
 
 using namespace std;
 
@@ -374,3 +375,14 @@ void DelphesPythia8Reader::AnalyzeParticles(DelphesFactory *factory,
 }
 
 //---------------------------------------------------------------------------
+
+//---------------------------------------------------------------------------
+
+void DelphesPythia8Reader::AddInfo(ExRootTreeWriter *treeWriter)
+{
+  // useful for computing final event weights when events are vetoed by user hooks (e.g. matching)
+  treeWriter->AddInfo("nTried", fPythia->info.nTried());
+  treeWriter->AddInfo("nSelected", fPythia->info.nSelected());
+  treeWriter->AddInfo("nAccepted", fPythia->info.nAccepted());
+  treeWriter->AddInfo("CrossSectionPB", fPythia->info.sigmaGen() * 1e9);
+}

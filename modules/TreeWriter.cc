@@ -255,6 +255,14 @@ void TreeWriter::ProcessParticles(ExRootTreeBranch *branch, TObjArray *array)
     entry->Y = position.Y();
     entry->Z = position.Z();
     entry->T = position.T() * 1.0E-3 / c_light;
+
+    // isolation variables (filled only if an Isolation module ran on these particles)
+    entry->IsolationVar = candidate->IsolationVar;
+    entry->IsolationVarRhoCorr = candidate->IsolationVarRhoCorr;
+    entry->SumPtCharged = candidate->SumPtCharged;
+    entry->SumPtNeutral = candidate->SumPtNeutral;
+    entry->SumPtChargedPU = candidate->SumPtChargedPU;
+    entry->SumPt = candidate->SumPt;
   }
 }
 
@@ -909,6 +917,7 @@ void TreeWriter::ProcessJets(ExRootTreeBranch *branch, TObjArray *array)
 
     entry->NeutralEnergyFraction = candidate->NeutralEnergyFraction;
     entry->ChargedEnergyFraction = candidate->ChargedEnergyFraction;
+    entry->ChargedPTPV = candidate->ChargedPTPV;
     entry->Beta = candidate->Beta;
     entry->BetaStar = candidate->BetaStar;
     entry->MeanSqDeltaR = candidate->MeanSqDeltaR;

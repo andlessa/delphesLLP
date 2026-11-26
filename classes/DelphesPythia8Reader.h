@@ -37,6 +37,7 @@ class TObjArray;
 class TStopwatch;
 class TDatabasePDG;
 class ExRootTreeBranch;
+class ExRootTreeWriter;
 class DelphesFactory;
 
 namespace Pythia8
@@ -73,6 +74,10 @@ public:
     TStopwatch *readStopWatch = 0, TStopwatch *procStopWatch = 0);
 
   void AnalyzeWeight(ExRootTreeBranch *branch);
+
+  // store event counts and the generated cross section (in pb) in the tree user info;
+  // must be called before ExRootTreeWriter::Write()
+  void AddInfo(ExRootTreeWriter *treeWriter);
 
 private:
   void AnalyzeParticles(DelphesFactory *factory,

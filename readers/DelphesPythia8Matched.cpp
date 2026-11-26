@@ -341,7 +341,6 @@ int main(int argc, char *argv[])
     pythia->stat();
 
     modularDelphes->Finish();
-    treeWriter->Write();
 
     // ---- Cross sections ----
     // Matched cross section from the event weights (pb), same convention as Pythia's
@@ -356,6 +355,17 @@ int main(int argc, char *argv[])
     double sigmaInitLHE = 0.0;
     for(int i = 0; i < pythia->info.nProcessesLHEF(); ++i)
       sigmaInitLHE += pythia->info.sigmaLHEF(i);
+
+    // Store counts and cross sections in the tree user info (before writing the file)
+    treeWriter->AddInfo("nTried", pythia->info.nTried());
+    treeWriter->AddInfo("nSelected", pythia->info.nSelected());
+    treeWriter->AddInfo("nAccepted", pythia->info.nAccepted());
+    treeWriter->AddInfo("CrossSectionPB", pythia->info.sigmaGen() * 1e9);
+    treeWriter->AddInfo("nLHE", nLHE);
+    treeWriter->AddInfo("nVetoed", nVetoed);
+    treeWriter->AddInfo("CrossSectionMatchedPB", sigmaMatched);
+    treeWriter->AddInfo("CrossSectionMatchedErrPB", sigmaMatchedErr);
+    treeWriter->Write();
 
     ostringstream summary;
     summary.precision(8);

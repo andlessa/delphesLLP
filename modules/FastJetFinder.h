@@ -79,6 +79,7 @@ private:
   Double_t fConeRadius;
   Double_t fSeedThreshold;
   Double_t fConeAreaFraction;
+  Double_t fMaxPVDist;
   Int_t fMaxIterations;
   Int_t fMaxPairSize;
   Int_t fIratch;
@@ -138,6 +139,10 @@ private:
 
   // -- voronoi areas --
   Double_t fEffectiveRfact;
+
+  // -- displacement pruning --
+  Bool_t fRemoveDispTracks;
+  Double_t fMaxTrackRDV;
 
   struct TEntryStruct
   {
