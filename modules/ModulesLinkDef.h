@@ -42,6 +42,7 @@
 #include "modules/TimeSmearing.h"
 #include "modules/TimeOfFlight.h"
 #include "modules/SimpleCalorimeter.h"
+#include "modules/SimpleCalorimeterTiming.h"
 #include "modules/DenseTrackFilter.h"
 #include "modules/Calorimeter.h"
 #include "modules/DualReadoutCalorimeter.h"
@@ -66,6 +67,7 @@
 #include "modules/ConstituentFilter.h"
 #include "modules/StatusPidFilter.h"
 #include "modules/PdgCodeFilter.h"
+#include "modules/BSMFilter.h"
 #include "modules/BeamSpotFilter.h"
 #include "modules/BeamSpotSmearing.h"
 #include "modules/RecoPuFilter.h"
@@ -108,6 +110,7 @@
 #pragma link C++ class TimeSmearing+;
 #pragma link C++ class TimeOfFlight+;
 #pragma link C++ class SimpleCalorimeter+;
+#pragma link C++ class SimpleCalorimeterTiming+;
 #pragma link C++ class DenseTrackFilter+;
 #pragma link C++ class Calorimeter+;
 #pragma link C++ class DualReadoutCalorimeter+;
@@ -132,6 +135,7 @@
 #pragma link C++ class ConstituentFilter+;
 #pragma link C++ class StatusPidFilter+;
 #pragma link C++ class PdgCodeFilter+;
+#pragma link C++ class BSMFilter+;
 #pragma link C++ class BeamSpotFilter+;
 #pragma link C++ class BeamSpotSmearing+;
 #pragma link C++ class RecoPuFilter+;

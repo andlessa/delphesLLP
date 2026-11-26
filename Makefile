@@ -320,10 +320,22 @@ tmp/readers/DelphesPythia8.$(ObjSuf): \
 	external/ExRootAnalysis/ExRootProgressBar.h \
 	external/ExRootAnalysis/ExRootTreeBranch.h \
 	external/ExRootAnalysis/ExRootTreeWriter.h
+DelphesPythia8Matched$(ExeSuf): \
+	tmp/readers/DelphesPythia8Matched.$(ObjSuf)
+tmp/readers/DelphesPythia8Matched.$(ObjSuf): \
+	readers/DelphesPythia8Matched.cpp \
+	classes/DelphesClasses.h \
+	classes/DelphesFactory.h \
+	modules/Delphes.h \
+	external/ExRootAnalysis/ExRootConfReader.h \
+	external/ExRootAnalysis/ExRootTreeBranch.h \
+	external/ExRootAnalysis/ExRootTreeWriter.h
 EXECUTABLE +=  \
-	DelphesPythia8$(ExeSuf)
+	DelphesPythia8$(ExeSuf) \
+	DelphesPythia8Matched$(ExeSuf)
 EXECUTABLE_OBJ +=  \
-	tmp/readers/DelphesPythia8.$(ObjSuf)
+	tmp/readers/DelphesPythia8.$(ObjSuf) \
+	tmp/readers/DelphesPythia8Matched.$(ObjSuf)
 tmp/classes/ClassesPythia8Dict.$(SrcSuf): \
 	classes/ClassesPythia8LinkDef.h \
 	classes/DelphesPythia8Reader.h
@@ -403,6 +415,7 @@ tmp/modules/ModulesDict.$(SrcSuf): \
 	modules/TimeSmearing.h \
 	modules/TimeOfFlight.h \
 	modules/SimpleCalorimeter.h \
+	modules/SimpleCalorimeterTiming.h \
 	modules/DenseTrackFilter.h \
 	modules/Calorimeter.h \
 	modules/DualReadoutCalorimeter.h \
@@ -427,6 +440,7 @@ tmp/modules/ModulesDict.$(SrcSuf): \
 	modules/ConstituentFilter.h \
 	modules/StatusPidFilter.h \
 	modules/PdgCodeFilter.h \
+	modules/BSMFilter.h \
 	modules/BeamSpotFilter.h \
 	modules/BeamSpotSmearing.h \
 	modules/RecoPuFilter.h \
@@ -676,6 +690,12 @@ tmp/modules/AngularSmearing.$(ObjSuf): \
 	external/ExRootAnalysis/ExRootClassifier.h \
 	external/ExRootAnalysis/ExRootFilter.h \
 	external/ExRootAnalysis/ExRootResult.h
+tmp/modules/BSMFilter.$(ObjSuf): \
+	modules/BSMFilter.$(SrcSuf) \
+	modules/BSMFilter.h \
+	classes/DelphesClasses.h \
+	classes/DelphesFactory.h \
+	classes/DelphesFormula.h
 tmp/modules/BTagging.$(ObjSuf): \
 	modules/BTagging.$(SrcSuf) \
 	modules/BTagging.h \
@@ -1023,6 +1043,15 @@ tmp/modules/SimpleCalorimeter.$(ObjSuf): \
 	external/ExRootAnalysis/ExRootClassifier.h \
 	external/ExRootAnalysis/ExRootFilter.h \
 	external/ExRootAnalysis/ExRootResult.h
+tmp/modules/SimpleCalorimeterTiming.$(ObjSuf): \
+	modules/SimpleCalorimeterTiming.$(SrcSuf) \
+	modules/SimpleCalorimeterTiming.h \
+	classes/DelphesClasses.h \
+	classes/DelphesFactory.h \
+	classes/DelphesFormula.h \
+	external/ExRootAnalysis/ExRootClassifier.h \
+	external/ExRootAnalysis/ExRootFilter.h \
+	external/ExRootAnalysis/ExRootResult.h
 tmp/modules/StatusPidFilter.$(ObjSuf): \
 	modules/StatusPidFilter.$(SrcSuf) \
 	modules/StatusPidFilter.h \
@@ -1245,6 +1274,7 @@ DELPHES_OBJ +=  \
 	tmp/external/TrackCovariance/VertexFit.$(ObjSuf) \
 	tmp/external/TrackCovariance/VertexMore.$(ObjSuf) \
 	tmp/modules/AngularSmearing.$(ObjSuf) \
+	tmp/modules/BSMFilter.$(ObjSuf) \
 	tmp/modules/BTagging.$(ObjSuf) \
 	tmp/modules/BeamSpotFilter.$(ObjSuf) \
 	tmp/modules/BeamSpotSmearing.$(ObjSuf) \
@@ -1284,6 +1314,7 @@ DELPHES_OBJ +=  \
 	tmp/modules/PileUpMerger.$(ObjSuf) \
 	tmp/modules/RecoPuFilter.$(ObjSuf) \
 	tmp/modules/SimpleCalorimeter.$(ObjSuf) \
+	tmp/modules/SimpleCalorimeterTiming.$(ObjSuf) \
 	tmp/modules/StatusPidFilter.$(ObjSuf) \
 	tmp/modules/TaggingParticlesSkimmer.$(ObjSuf) \
 	tmp/modules/TauTagging.$(ObjSuf) \
@@ -1933,6 +1964,9 @@ modules/EnergySmearing.h: \
 modules/LeptonDressing.h: \
 	classes/DelphesModule.h
 	@touch $@
+modules/SimpleCalorimeterTiming.h: \
+	classes/DelphesModule.h
+	@touch $@
 external/fastjet/internal/Voronoi.hh: \
 	external/fastjet/LimitedWarning.hh
 	@touch $@
@@ -1989,10 +2023,10 @@ modules/ExampleModule.h: \
 modules/Merger.h: \
 	classes/DelphesModule.h
 	@touch $@
-modules/Isolation.h: \
+modules/EnergyScale.h: \
 	classes/DelphesModule.h
 	@touch $@
-modules/EnergyScale.h: \
+modules/Isolation.h: \
 	classes/DelphesModule.h
 	@touch $@
 external/fastjet/internal/Dnn2piCylinder.hh: \
@@ -2085,6 +2119,9 @@ external/fastjet/contribs/ValenciaPlugin/ValenciaPlugin.hh: \
 external/fastjet/RectangularGrid.hh: \
 	external/fastjet/PseudoJet.hh \
 	external/fastjet/Selector.hh
+	@touch $@
+modules/BSMFilter.h: \
+	classes/DelphesModule.h
 	@touch $@
 modules/BeamSpotSmearing.h: \
 	classes/DelphesModule.h

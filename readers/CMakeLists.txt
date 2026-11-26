@@ -12,6 +12,7 @@ list(REMOVE_ITEM executables DelphesProMC.cpp)
 list(REMOVE_ITEM executables DelphesProIO.cpp)
 if(NOT PYTHIA8_FOUND)
   list(REMOVE_ITEM executables DelphesPythia8.cpp)
+  list(REMOVE_ITEM executables DelphesPythia8Matched.cpp)
 endif()
 
 # build all executables and put them into bin/

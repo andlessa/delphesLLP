@@ -293,7 +293,7 @@ executableDeps {readers/DelphesProIO.cpp}
 puts {endif}
 
 puts {ifeq ($(HAS_PYTHIA8),true)}
-executableDeps {readers/DelphesPythia8.cpp}
+executableDeps {readers/DelphesPythia8.cpp} {readers/DelphesPythia8Matched.cpp}
 dictDeps {DELPHES_DICT} {classes/ClassesPythia8LinkDef.h}
 dictDeps {DELPHES_DICT} {modules/ModulesPythia8LinkDef.h}
 puts {endif}

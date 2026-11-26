@@ -156,6 +156,14 @@ public:
   Float_t X; // particle vertex position (x component) | hepevt.vhep[number][0]
   Float_t Y; // particle vertex position (y component) | hepevt.vhep[number][1]
   Float_t Z; // particle vertex position (z component) | hepevt.vhep[number][2]
+  
+  Float_t IsolationVar; // isolation variable
+  Float_t IsolationVarRhoCorr; // isolation variable
+  Float_t SumPtCharged; // isolation variable
+  Float_t SumPtNeutral; // isolation variable
+  Float_t SumPtChargedPU; // isolation variable
+  Float_t SumPt; // isolation variable
+  
 
   static CompBase *fgCompare; //!
   const CompBase *GetCompare() const { return fgCompare; }
@@ -403,6 +411,7 @@ public:
 
   Float_t NeutralEnergyFraction; // charged energy fraction
   Float_t ChargedEnergyFraction; // neutral energy fraction
+  Float_t ChargedPTPV;  // charged scalar PT sum for constituents close to the PV
 
   Float_t Beta; // (sum pt of charged pile-up constituents)/(sum pt of charged constituents)
   Float_t BetaStar; // (sum pt of charged constituents coming from hard interaction)/(sum pt of charged constituents)
@@ -817,6 +826,7 @@ public:
   Float_t FracPt[5];
   Float_t NeutralEnergyFraction; // charged energy fraction
   Float_t ChargedEnergyFraction; // neutral energy fraction
+  Float_t ChargedPTPV;  // charged scalar PT sum for constituents close to the PV
 
   // Timing information
 
