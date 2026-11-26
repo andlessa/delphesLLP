@@ -243,6 +243,7 @@ Candidate::Candidate() :
   PTD(0),
   NeutralEnergyFraction(0),  // neutral energy fraction
   ChargedEnergyFraction(0),  // charged energy fraction
+  ChargedPTPV(0),  // charged scalar PT sum for constituents close to the PV
   NTimeHits(-1),
   IsolationVar(-999),
   IsolationVarRhoCorr(-999),
@@ -425,6 +426,7 @@ void Candidate::Copy(TObject &obj) const
   object.NNeutrals = NNeutrals;
   object.NeutralEnergyFraction = NeutralEnergyFraction;
   object.ChargedEnergyFraction = ChargedEnergyFraction;
+  object.ChargedPTPV = ChargedPTPV;
   object.Beta = Beta;
   object.BetaStar = BetaStar;
   object.MeanSqDeltaR = MeanSqDeltaR;

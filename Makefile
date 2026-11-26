@@ -334,6 +334,22 @@ DELPHES_DICT_OBJ +=  \
 	tmp/modules/Pythia8Dict.$(ObjSuf)
 DELPHES_DICT_PCM +=  \
 	Pythia8Dict$(PcmSuf)
+## ADDED DelphesPythia8Matching which allows to run DelphesPythia8 with MLM matching without the
+## need to write a hepmc file to disk.
+DelphesPythia8Matched$(ExeSuf): \
+	tmp/readers/DelphesPythia8Matched.$(ObjSuf)
+tmp/readers/DelphesPythia8Matched.$(ObjSuf): \
+	readers/DelphesPythia8Matched.cpp \
+	classes/DelphesClasses.h \
+	classes/DelphesFactory.h \
+	modules/Delphes.h \
+	external/ExRootAnalysis/ExRootProgressBar.h \
+	external/ExRootAnalysis/ExRootTreeBranch.h \
+	external/ExRootAnalysis/ExRootTreeWriter.h
+EXECUTABLE +=  \
+	DelphesPythia8Matched$(ExeSuf)
+EXECUTABLE_OBJ +=  \
+	tmp/readers/DelphesPythia8Matched.$(ObjSuf)
 endif
 tmp/classes/ClassesDict.$(SrcSuf): \
 	classes/ClassesLinkDef.h \
@@ -379,6 +395,7 @@ tmp/modules/ModulesDict.$(SrcSuf): \
 	modules/TimeSmearing.h \
 	modules/TimeOfFlight.h \
 	modules/SimpleCalorimeter.h \
+	modules/SimpleCalorimeterTiming.h \
 	modules/DenseTrackFilter.h \
 	modules/Calorimeter.h \
 	modules/DualReadoutCalorimeter.h \
@@ -402,6 +419,7 @@ tmp/modules/ModulesDict.$(SrcSuf): \
 	modules/ConstituentFilter.h \
 	modules/StatusPidFilter.h \
 	modules/PdgCodeFilter.h \
+	modules/BSMFilter.h \
 	modules/BeamSpotFilter.h \
 	modules/RecoPuFilter.h \
 	modules/Cloner.h \
@@ -926,6 +944,15 @@ tmp/modules/PdgCodeFilter.$(ObjSuf): \
 	external/ExRootAnalysis/ExRootClassifier.h \
 	external/ExRootAnalysis/ExRootFilter.h \
 	external/ExRootAnalysis/ExRootResult.h
+tmp/modules/BSMFilter.$(ObjSuf): \
+	modules/BSMFilter.$(SrcSuf) \
+	modules/BSMFilter.h \
+	classes/DelphesClasses.h \
+	classes/DelphesFactory.h \
+	classes/DelphesFormula.h \
+	external/ExRootAnalysis/ExRootClassifier.h \
+	external/ExRootAnalysis/ExRootFilter.h \
+	external/ExRootAnalysis/ExRootResult.h	
 tmp/modules/PhotonConversions.$(ObjSuf): \
 	modules/PhotonConversions.$(SrcSuf) \
 	modules/PhotonConversions.h \
@@ -985,6 +1012,15 @@ tmp/modules/RecoPuFilter.$(ObjSuf): \
 tmp/modules/SimpleCalorimeter.$(ObjSuf): \
 	modules/SimpleCalorimeter.$(SrcSuf) \
 	modules/SimpleCalorimeter.h \
+	classes/DelphesClasses.h \
+	classes/DelphesFactory.h \
+	classes/DelphesFormula.h \
+	external/ExRootAnalysis/ExRootClassifier.h \
+	external/ExRootAnalysis/ExRootFilter.h \
+	external/ExRootAnalysis/ExRootResult.h
+tmp/modules/SimpleCalorimeterTiming.$(ObjSuf): \
+	modules/SimpleCalorimeterTiming.$(SrcSuf) \
+	modules/SimpleCalorimeterTiming.h \
 	classes/DelphesClasses.h \
 	classes/DelphesFactory.h \
 	classes/DelphesFormula.h \
@@ -1245,12 +1281,14 @@ DELPHES_OBJ +=  \
 	tmp/modules/ParticleDensity.$(ObjSuf) \
 	tmp/modules/ParticlePropagator.$(ObjSuf) \
 	tmp/modules/PdgCodeFilter.$(ObjSuf) \
+	tmp/modules/BSMFilter.$(ObjSuf) \
 	tmp/modules/PhotonConversions.$(ObjSuf) \
 	tmp/modules/PhotonID.$(ObjSuf) \
 	tmp/modules/PileUpJetID.$(ObjSuf) \
 	tmp/modules/PileUpMerger.$(ObjSuf) \
 	tmp/modules/RecoPuFilter.$(ObjSuf) \
 	tmp/modules/SimpleCalorimeter.$(ObjSuf) \
+	tmp/modules/SimpleCalorimeterTiming.$(ObjSuf) \
 	tmp/modules/StatusPidFilter.$(ObjSuf) \
 	tmp/modules/TaggingParticlesSkimmer.$(ObjSuf) \
 	tmp/modules/TauTagging.$(ObjSuf) \
