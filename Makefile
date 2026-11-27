@@ -563,7 +563,8 @@ tmp/classes/DelphesPythia8Reader.$(ObjSuf): \
 	classes/DelphesClasses.h \
 	classes/DelphesFactory.h \
 	classes/DelphesStream.h \
-	external/ExRootAnalysis/ExRootTreeBranch.h
+	external/ExRootAnalysis/ExRootTreeBranch.h \
+	external/ExRootAnalysis/ExRootTreeWriter.h
 tmp/classes/DelphesSTDHEPReader.$(ObjSuf): \
 	classes/DelphesSTDHEPReader.$(SrcSuf) \
 	classes/DelphesSTDHEPReader.h \
@@ -2574,9 +2575,19 @@ $(EXECUTABLE_OBJ): tmp/%.$(ObjSuf): %.cpp
 	@echo ">> Compiling $<"
 	@$(CXX) $(CXXFLAGS) -c $< $(OutPutOpt)$@
 
-$(EXECUTABLE): %$(ExeSuf): $(DELPHES_DICT_OBJ) $(FASTJET_DICT_OBJ) $(DELPHES_OBJ) $(FASTJET_OBJ) $(TCL_OBJ)
+$(filter-out DelphesPythia8Matched$(ExeSuf),$(EXECUTABLE)): %$(ExeSuf): $(DELPHES_DICT_OBJ) $(FASTJET_DICT_OBJ) $(DELPHES_OBJ) $(FASTJET_OBJ) $(TCL_OBJ)
 	@echo ">> Building $@"
 	@$(LD) $(LDFLAGS) $^ $(DELPHES_LIBS) $(OutPutOpt)$@
+
+# DelphesPythia8Matched includes Pythia8Plugins/JetMatching.h, whose non-inline
+# definitions are also compiled into DelphesPythia8Reader (via CombineMatchingInput.h).
+# It does not use DelphesPythia8Reader, so link it without that object and its dictionary
+# to avoid multiple-definition errors.
+ifeq ($(HAS_PYTHIA8),true)
+DelphesPythia8Matched$(ExeSuf): $(filter-out tmp/classes/ClassesPythia8Dict.$(ObjSuf),$(DELPHES_DICT_OBJ)) $(FASTJET_DICT_OBJ) $(filter-out tmp/classes/DelphesPythia8Reader.$(ObjSuf),$(DELPHES_OBJ)) $(FASTJET_OBJ) $(TCL_OBJ)
+	@echo ">> Building $@"
+	@$(LD) $(LDFLAGS) $^ $(DELPHES_LIBS) $(OutPutOpt)$@
+endif
 
 ###
 
